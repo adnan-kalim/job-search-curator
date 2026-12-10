@@ -2,7 +2,8 @@
 
 Covers judge verdicts made today, descriptions we couldn't read today (or
 that the judge found weren't job descriptions), and
-new postings the rules rejected today. Re-running it rewrites the same file.
+new postings the rules rejected today. Postings closed since they were judged
+are left out. Re-running it rewrites the same file.
 """
 
 import json
@@ -23,6 +24,7 @@ SELECT p.company, p.title, p.url, p.locations, v.decision, v.reason, v.score, v.
 FROM verdicts v JOIN postings p ON p.id = v.posting_id
 JOIN verdicts r ON r.posting_id = p.id AND r.stage = 'rules' AND r.decision = 'pending_judge'
 WHERE v.stage = 'judge' AND v.created_at >= :since
+  AND p.closed_at IS NULL
 ORDER BY v.score DESC
 """
 
@@ -31,6 +33,7 @@ SELECT p.company, p.title, p.url
 FROM descriptions d JOIN postings p ON p.id = d.posting_id
 JOIN verdicts r ON r.posting_id = p.id AND r.stage = 'rules' AND r.decision = 'pending_judge'
 WHERE d.status = 'unreadable' AND d.fetched_at >= :since
+  AND p.closed_at IS NULL
 """
 
 RULES_REJECTED = """

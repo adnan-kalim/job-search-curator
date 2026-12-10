@@ -13,7 +13,7 @@ Downloads Simplify's listings.json if it changed since last time (ETag). If noth
 
 2. Ingest (`ingest.py`, `rules.py`)
 
-Upserts every listing into SQLite, marks postings that left the file as closed, and applies the rules filter: wrong term, all non-US locations, or a Hardware/Product/Quant posting with a non-software title.
+Upserts every listing into SQLite, marks postings as closed when they leave the file or Simplify marks them inactive, and applies the rules filter: wrong term, all non-US locations, or a Hardware/Product/Quant posting with a non-software title.
 
 3. Descriptions (`descriptions.py`)
 

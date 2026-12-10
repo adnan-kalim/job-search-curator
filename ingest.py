@@ -78,10 +78,11 @@ def ingest():
         conn.executemany(UPSERT, postings)
         after = conn.execute("SELECT COUNT(*) FROM postings").fetchone()[0]
         conn.executemany(SAVE_VERDICT, verdicts)
-        # Every posting still in listings.json just got last_seen = now,
-        # so an older last_seen means it dropped out of the file
+        # Every posting still in listings.json just got last_seen = now, so an older
+        # last_seen means it dropped out of the file. Simplify also keeps most closed
+        # postings in the file, with active false. A closed posting is never reopened.
         closed = conn.execute(
-            "UPDATE postings SET closed_at = ? WHERE closed_at IS NULL AND last_seen < ?",
+            "UPDATE postings SET closed_at = ? WHERE closed_at IS NULL AND (last_seen < ? OR active = 0)",
             (now, now),
         ).rowcount
 
@@ -92,7 +93,7 @@ def ingest():
     rejected = sum(1 for v in verdicts if v["decision"] == "reject")
     log.info("Read %d listings: %d new, %d already known", len(rows), new, len(rows) - new)
     log.info("Rules: %d rejected, %d sent to judge", rejected, len(verdicts) - rejected)
-    log.info("Marked %d postings closed (no longer in listings.json)", closed)
+    log.info("Marked %d postings closed (gone from listings.json or marked inactive)", closed)
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)

@@ -198,7 +198,7 @@ The planned `labels` table wasn't built, since labeling was skipped.
 
 **Descriptions** are kept as plain text, zlib-compressed, keyed by posting with a content hash, and only for postings that pass the rules stage. At roughly 4,000 postings a season, even an uncompressed worst case is well under 100 MB. Keeping them allows re-scoring and auditing verdicts.
 
-**Never delete:** closed postings get a `closed_at` date. A posting is closed when it drops out of listings.json or its job page is gone.
+**Never delete:** closed postings get a `closed_at` date. A posting is closed when it drops out of listings.json, Simplify marks it inactive (`active` false; most closed postings stay in the file this way), or its job page is gone. Closed postings are not fetched, judged or shown in the digest.
 
 ## Description fetchers
 
