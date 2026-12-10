@@ -2,7 +2,7 @@ import logging
 import subprocess
 import sys
 import time
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 import db
@@ -16,6 +16,13 @@ LOG_FILE = Path(__file__).parent / "data" / "watcher.log"
 # Holds the date of the last run that finished without errors
 LAST_RUN_FILE = Path(__file__).parent / "data" / "last_run.txt"
 NOTIFY_SCRIPT = Path(__file__).parent / "scripts" / "notify.ps1"
+# No scheduled run starts before this time of day (hour, minute)
+EARLIEST_START = (8, 30)
+
+
+def too_early():
+    now = datetime.now()
+    return (now.hour, now.minute) < EARLIEST_START
 
 
 def already_ran_today():
@@ -89,10 +96,11 @@ def notify_run(ok, judge_counts, digest_summary):
 
 
 def main():
-    # The task fires on every sign-in and unlock; only the first good run of the day counts.
-    # Exit before logging so repeated unlocks leave no trace.
-    if already_ran_today() and "--force" not in sys.argv:
-        sys.exit(0)
+    # The task fires on every sign-in and unlock; only the first good run of the day
+    # at or after 8:30 counts. Exit before logging so skipped unlocks leave no trace.
+    if "--force" not in sys.argv:
+        if too_early() or already_ran_today():
+            sys.exit(0)
 
     setup_logging()
     logging.info("Run started")

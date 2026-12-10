@@ -111,7 +111,7 @@ flowchart LR
 
 Each step writes to the store before the next one reads from it, so a failed run picks up where it stopped on the next run.
 
-- **When it runs.** Planned: a cron job at 8:30 am Pacific. Built: a Windows scheduled task that runs at the first sign-in or unlock of the day (a laptop waking from sleep counts as an unlock). A date file stops later unlocks from running it again, and a run that ends with errors is retried at the next unlock.
+- **When it runs.** Planned: a cron job at 8:30 am Pacific. Built: a Windows scheduled task that runs at 8:30 am, or at the first sign-in or unlock after 8:30 if the laptop was asleep then (a laptop waking from sleep counts as an unlock). Nothing runs before 8:30. A date file stops later unlocks from running it again, and a run that ends with errors is retried at the next unlock.
 - **Separate programs.** Each step is its own script, and `orchestrator.py` runs them in order. The judge can be re-run with a new prompt without downloading or fetching anything again.
 - **Caps.** Up to 100 description fetches and 50 judged postings per run, newest first. Leftovers wait for the next run.
 - **No backlog.** The 17,756 postings stored by the first ingest keep only their rules verdict; only postings first seen after it are fetched and judged.
@@ -229,7 +229,7 @@ The hand-drawn sketch (Source → scraper → database → job-search-keeper) sh
 | Poll Greenhouse / Ashby boards directly | Simplify's listings.json | Coverage is solved; the hard part is the company list, which Simplify already has |
 | Scraper | Description fetcher only | Simplify handles discovery; descriptions are still needed for the judge |
 | Database "can be a simple file" | SQLite | Upserts for the daily diff, safe writes, SQL for analysis |
-| Poll every few minutes; Postgres job queue; scheduler | One run a day, at the first unlock | A daily digest is enough; the load is trivial |
+| Poll every few minutes; Postgres job queue; scheduler | One run a day, at 8:30 or the first unlock after | A daily digest is enough; the load is trivial |
 | Alerts within minutes | Daily digest page and a notification | Daily batch; nothing to push |
 | Filtering implicit | Two-stage filter | Filtering is the actual problem |
 | Watcher pushes to job-search-keeper | Keeper pulls new verdicts with a cursor (not built yet) | Nothing missed or duplicated when the keeper isn't opened for days |

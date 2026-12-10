@@ -2,7 +2,7 @@
 
 0. Repeating action (Task Scheduler)
 
-Runs once a day, at the first sign-in or unlock of the laptop (2 minutes after, once Wi-Fi is up). Later unlocks that day do nothing; a run that ended with errors is retried at the next unlock. `orchestrator.py` runs the steps below. Log: `data/watcher.log`.
+Runs once a day, never before 8:30 am: at 8:30 if the laptop is in use, otherwise at the first sign-in or unlock after that (2 minutes after, once Wi-Fi is up). Earlier unlocks and later ones that day do nothing; a run that ended with errors is retried at the next unlock. `orchestrator.py` runs the steps below. Log: `data/watcher.log`.
 
 Register the task once: `powershell -ExecutionPolicy Bypass -File scripts\register_task.ps1`
 Run again today by hand: `py orchestrator.py --force`

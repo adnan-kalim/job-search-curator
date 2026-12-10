@@ -8,7 +8,7 @@ Each day you get a short page in your browser: the jobs to read, the ones it isn
 
 ## How it works
 
-Once a day, when you first sign in to or unlock the laptop, it runs these steps:
+Once a day, never before 8:30 am, it runs these steps: at 8:30 if you're using the laptop, otherwise when you first sign in or unlock it after that.
 
 1. **Download** the latest list of postings from Simplify (skipped if nothing changed).
 2. **Store and filter** every posting in a local database, and drop the clear misfits: wrong term, outside the US, or not a software role.
